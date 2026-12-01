@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Memento — Personal visual wishlist and freeform product scrapbook." />
+  <title>Memento — Visual Wishlist & Scrapbook</title>
+
+  <!-- Editorial & Clean UI Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F5',
+            cream: '#F3EFEA',
+            taupe: '#D8CFC4',
+            stone: '#A69F98',
+            ink: '#2C2825',
+            umber: '#8C7A6B',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          boxShadow: {
+            'editorial': '0 10px 30px -8px rgba(44, 40, 37, 0.08), 0 2px 8px -2px rgba(44, 40, 37, 0.04)',
+            'pill': '0 8px 24px -4px rgba(44, 40, 37, 0.10), 0 1px 3px rgba(44, 40, 37, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-cream: #F3EFEA;
+      --border-taupe: #D8CFC4;
+      --text-ink: #2C2825;
+      --text-stone: #A69F98;
+      --accent-umber: #8C7A6B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      touch-action: none;
+    }
+
+    /* Glassmorphic Editorial Surface */
+    .glass-pill {
+      background: rgba(250, 248, 245, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(216, 207, 196, 0.65);
+    }
+
+    .glass-sheet {
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(216, 207, 196, 0.8);
+    }
+
+    /* Realistic Collage Cutout Drop Shadow */
+    .cutout-shadow {
+      filter: drop-shadow(0 12px 18px rgba(44, 40, 37, 0.16)) drop-shadow(0 2px 5px rgba(44, 40, 37, 0.09));
+    }
+
+    .original-frame {
+      box-shadow: 0 12px 28px -6px rgba(44, 40, 37, 0.14), 0 2px 6px rgba(44, 40, 37, 0.06);
+      border-radius: 6px;
+    }
+
+    /* Transparency Checkerboard for Cutout Preview */
+    .checkerboard {
+      background-color: #F3EFEA;
+      background-image:
+        linear-gradient(45deg, #E6DFD5 25%, transparent 25%),
+        linear-gradient(-45deg, #E6DFD5 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #E6DFD5 75%),
+        linear-gradient(-45deg, transparent 75%, #E6DFD5 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: #D8CFC4;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2C2825;
+      border: 2px solid #FAF8F5;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(44,40,37,0.25);
+    }
+
+    /* Subtle animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.8s ease-in-out infinite;
+    }
+
+    /* Hide scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-paper text-ink antialiased selection:bg-taupe/40">
+
+  <!-- =====================================================================
+       INFINITE CANVAS STAGE
+  ====================================================================== -->
+  <div id="viewport" class="relative w-full h-full overflow-hidden cursor-grab active:cursor-grabbing">
+    <!-- Dynamic Dot Grid Layer -->
+    <div id="dot-grid" class="absolute inset-0 pointer-events-none"></div>
+
+    <!-- World Transform Container -->
+    <div id="world" class="absolute top-0 left-0 origin-top-left will-change-transform">
+      <!-- Scrapbook Items Injected Here -->
+      <div id="items-layer" class="relative"></div>
+    </div>
+
+    <!-- Selection Overlay (Rendered in Screen Space or Synced Overlay for Crisp Handles) -->
+    <div id="selection-overlay" class="absolute inset-0 pointer-events-none z-20 hidden">
+      <div id="selection-box" class="absolute pointer-events-auto border border-umber/80 transition-none">
+        <!-- Rotation Stem & Handle -->
+        <div class="absolute -top-9 left-1/2 -translate-x-1/2 flex flex-col items-center">
+          <button id="handle-rotate" title="Rotate" class="w-7 h-7 rounded-full bg-paper border border-umber/80 shadow-sm flex items-center justify-center text-ink hover:bg-cream active:scale-95 cursor-grab">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+            </svg>
+          </button>
+          <div class="w-[1px] h-2 bg-umber/70"></div>
+        </div>
+
+        <!-- 4 Corner Resize Handles -->
+        <div data-handle="nw" class="resize-handle absolute -top-2 -left-2 w-4 h-4 rounded-full bg-paper border-2 border-ink shadow-sm cursor-nwse-resize"></div>
+        <div data-handle="ne" class="resize-handle absolute -top-2 -right-2 w-4 h-4 rounded-full bg-paper border-2 border-ink shadow-sm cursor-nesw-resize"></div>
+        <div data-handle="sw" class="resize-handle absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-paper border-2 border-ink shadow-sm cursor-nesw-resize"></div>
+        <div data-handle="se" class="resize-handle absolute -bottom-2 -right-2 w-4 h-4 rounded-full bg-paper border-2 border-ink shadow-sm cursor-nwse-resize"></div>
+      </div>
+    </div>
+
+    <!-- Drag & Drop File Overlay -->
+    <div id="drop-overlay" class="fixed inset-4 z-50 rounded-3xl border-2 border-dashed border-umber bg-paper/90 backdrop-blur-md hidden flex-col items-center justify-center pointer-events-none">
+      <div class="w-14 h-14 rounded-full bg-cream border border-taupe flex items-center justify-center mb-3 text-umber">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <p class="font-serif text-2xl italic text-ink">Drop image onto your scrapbook</p>
+      <p class="text-xs text-stone mt-1">We’ll automatically isolate the object for you</p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOP FLOATING EDITORIAL HEADER BAR
+  ====================================================================== -->
+  <header class="fixed top-4 left-4 right-4 z-30 flex items-center justify-between pointer-events-none gap-2">
+    <!-- Brand + Board Switcher Pill -->
+    <div class="glass-pill shadow-pill rounded-full px-3.5 py-2 flex items-center gap-2.5 pointer-events-auto max-w-[65vw]">
+      <span class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-ink pl-1 select-none">Memento</span>
+      <span class="h-4 w-[1px] bg-taupe"></span>
+      <button id="board-switcher-btn" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-ink/85 hover:text-ink truncate py-0.5 px-1.5 rounded-full hover:bg-cream/80 transition">
+        <span id="current-board-name" class="truncate max-w-[110px] sm:max-w-[180px]">Autumn Objects</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-stone shrink-0">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Right Utility Actions -->
+    <div class="glass-pill shadow-pill rounded-full p-1.5 flex items-center gap-1 pointer-events-auto">
+      <!-- Install PWA Button (shown when installable) -->
+      <button id="install-pwa-btn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-cream text-ink hover:bg-taupe/40 transition" title="Install Memento App">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span class="hidden sm:inline">Install</span>
+      </button>
+
+      <!-- Export Board PNG -->
+      <button id="export-btn" class="p-2 rounded-full text-ink/80 hover:text-ink hover:bg-cream transition" title="Export Scrapbook as PNG">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+      </button>
+
+      <!-- Board Menu / Clear / Starter Pack -->
+      <button id="more-menu-btn" class="p-2 rounded-full text-ink/80 hover:text-ink hover:bg-cream transition" title="Canvas Options">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTEXTUAL OBJECT ACTION BAR (Appears when an item is selected)
+  ====================================================================== -->
+  <div id="object-toolbar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 hidden animate-fade-up max-w-[94vw]">
+    <div class="glass-pill shadow-pill rounded-full px-2 py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+      <!-- Toggle Cutout vs Original -->
+      <button id="act-toggle-mode" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-cream text-ink hover:bg-taupe/50 transition whitespace-nowrap" title="Switch between Cutout and Original">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>
+        </svg>
+        <span id="act-mode-label">Original</span>
+      </button>
+
+      <!-- Refine Cutout -->
+      <button id="act-refine" class="p-2 rounded-full text-ink/80 hover:text-ink hover:bg-cream transition" title="Refine Cutout Eraser/Brush">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+      </button>
+
+      <!-- Item Note / Metadata -->
+      <button id="act-note" class="p-2 rounded-full text-ink/80 hover:text-ink hover:bg-cream transition relative" title="Item Details & Link">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span id="note-dot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-umber"></span>
+      </button>
+
+      <span class="h-4 w-[1px] bg-taupe mx-0.5"></span>
+
+      <!-- Bring Forward -->
+      <button id="act-front" class="p-2 rounded-full text-ink/80 hover:text-ink hover:bg-cream transition" title="Bring Forward">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>
+        </svg>
+      </button>
+
+      <!-- Send Backward -->
+      <button id="act-back" class="p-2 rounded-full text-ink/80 hover:text-ink hover:bg-cream transition" title="Send Backward">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="12" height="12" rx="2"/><path d="M20 8v10a2 2 0 0 1-2 2H8"/>
+        </svg>
+      </button>
+
+      <!-- Duplicate -->
+      <button id="act-duplicate" class="p-2 rounded-full text-ink/80 hover:text-ink hover:bg-cream transition" title="Duplicate">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+      </button>
+
+      <span class="h-4 w-[1px] bg-taupe mx-0.5"></span>
+
+      <!-- Delete -->
+      <button id="act-delete" class="p-2 rounded-full text-red-700/80 hover:text-red-800 hover:bg-red-50 transition" title="Remove Item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       BOTTOM FLOATING PRIMARY DOCK (Add Image + Zoom Controls)
+  ====================================================================== -->
+  <div class="fixed bottom-4 left-4 right-4 z-30 flex items-center justify-between pointer-events-none">
+    <!-- Subtle Hint on Left (Desktop) -->
+    <div class="hidden md:flex glass-pill shadow-pill rounded-full px-3.5 py-2 items-center gap-2 text-xs text-stone pointer-events-auto">
+      <span>Drag canvas to pan</span>
+      <span>•</span>
+      <span>Scroll or pinch to zoom</span>
+      <span>•</span>
+      <span>Paste image <kbd class="px-1.5 py-0.5 bg-cream rounded text-ink/70 font-mono text-[10px]">Ctrl+V</kbd></span>
+    </div>
+    <div class="md:hidden"></div>
+
+    <!-- Primary Center Add Button -->
+    <div class="pointer-events-auto">
+      <input type="file" id="image-input" accept="image/*" multiple class="hidden" />
+      <button id="add-item-btn" class="bg-ink text-paper shadow-pill hover:bg-ink/90 active:scale-95 transition rounded-full px-5 py-3 flex items-center gap-2.5 font-medium text-sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Add Piece</span>
+      </button>
+    </div>
+
+    <!-- Zoom Pill on Right -->
+    <div class="glass-pill shadow-pill rounded-full p-1 flex items-center gap-0.5 pointer-events-auto">
+      <button id="zoom-out-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-ink/80 hover:bg-cream transition" title="Zoom Out">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button id="zoom-reset-btn" class="px-2 h-8 rounded-full text-xs font-medium text-ink/85 hover:bg-cream transition min-w-[46px]" title="Reset View">
+        100%
+      </button>
+      <button id="zoom-in-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-ink/80 hover:bg-cream transition" title="Zoom In">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CUTOUT STUDIO MODAL (Background Removal + Refinement + Metadata)
+  ====================================================================== -->
+  <div id="cutout-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-ink/25 backdrop-blur-xs p-0 sm:p-4">
+    <div class="glass-sheet w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-taupe overflow-hidden flex flex-col max-h-[92vh] animate-fade-up">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-taupe/60 flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-2xl font-medium text-ink leading-none">Object Studio</h2>
+          <p id="cutout-status-text" class="text-xs text-stone mt-1">Isolating object from background…</p>
+        </div>
+        <button id="close-cutout-modal" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-ink/70 hover:text-ink">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Interactive Preview / Touch-up Canvas -->
+      <div class="relative flex-1 min-h-[260px] sm:min-h-[310px] checkerboard flex items-center justify-center overflow-hidden p-4">
+        <canvas id="studio-canvas" class="max-w-full max-h-[280px] object-contain rounded-lg shadow-sm touch-none"></canvas>
+
+        <!-- Loading Spinner Pill -->
+        <div id="studio-loader" class="absolute inset-0 bg-paper/75 backdrop-blur-xs flex flex-col items-center justify-center gap-2.5">
+          <div class="w-8 h-8 rounded-full border-2 border-taupe border-t-ink animate-spin"></div>
+          <span id="studio-loader-label" class="text-xs font-medium text-ink animate-pulse-soft">Detecting subject…</span>
+        </div>
+
+        <!-- Mode Toggle Pill inside Preview -->
+        <div class="absolute top-3 left-3 glass-pill rounded-full p-1 flex items-center gap-1 text-xs">
+          <button id="studio-tab-cutout" class="px-3 py-1 rounded-full bg-ink text-paper font-medium transition">Cutout PNG</button>
+          <button id="studio-tab-original" class="px-3 py-1 rounded-full text-ink/75 hover:text-ink font-medium transition">Original</button>
+        </div>
+      </div>
+
+      <!-- Refinement & Metadata Controls -->
+      <div class="p-5 bg-paper space-y-4 overflow-y-auto">
+        <!-- Brush / Tolerance Tools (Visible in Cutout Mode) -->
+        <div id="cutout-tools-panel" class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 bg-cream p-1 rounded-full border border-taupe/60">
+              <button id="tool-erase" class="px-3 py-1 rounded-full text-xs font-medium bg-paper text-ink shadow-xs transition">Erase</button>
+              <button id="tool-restore" class="px-3 py-1 rounded-full text-xs font-medium text-ink/70 hover:text-ink transition">Restore</button>
+              <button id="tool-auto-edge" class="px-3 py-1 rounded-full text-xs font-medium text-ink/70 hover:text-ink transition" title="Fast Edge-Color Cutout">Smart Edge</button>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-stone">
+              <span>Brush</span>
+              <input id="brush-size-slider" type="range" min="6" max="54" value="22" class="w-20" />
+            </div>
+          </div>
+
+          <!-- Smart Edge Tolerance Slider (shown when Smart Edge is active) -->
+          <div id="tolerance-row" class="hidden items-center justify-between gap-3 bg-cream/70 px-3.5 py-2 rounded-2xl border border-taupe/50">
+            <span class="text-xs text-ink/80 whitespace-nowrap">Edge Tolerance</span>
+            <input id="tolerance-slider" type="range" min="8" max="95" value="34" class="w-full" />
+            <span id="tolerance-val" class="text-xs font-mono text-stone w-7 text-right">34</span>
+          </div>
+        </div>
+
+        <!-- Optional Minimal Wishlist Metadata -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <input id="meta-title" type="text" placeholder="Item title (optional)" class="col-span-2 sm:col-span-1 bg-cream/80 border border-taupe/70 rounded-xl px-3.5 py-2 text-xs text-ink placeholder:text-stone focus:outline-none focus:border-umber" />
+          <input id="meta-price" type="text" placeholder="Price or note (e.g. €180)" class="col-span-2 sm:col-span-1 bg-cream/80 border border-taupe/70 rounded-xl px-3.5 py-2 text-xs text-ink placeholder:text-stone focus:outline-none focus:border-umber" />
+          <input id="meta-link" type="url" placeholder="Source URL (https://...)" class="col-span-2 bg-cream/80 border border-taupe/70 rounded-xl px-3.5 py-2 text-xs text-ink placeholder:text-stone focus:outline-none focus:border-umber" />
+        </div>
+
+        <!-- Confirm CTA -->
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="cancel-cutout-btn" class="px-4 py-2.5 rounded-full text-xs font-medium text-ink/75 hover:bg-cream transition">Cancel</button>
+          <button id="save-cutout-btn" class="px-6 py-2.5 rounded-full text-xs font-medium bg-ink text-paper hover:bg-ink/90 transition shadow-sm">
+            Place on Canvas
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ITEM DETAILS POPOVER MODAL
+  ====================================================================== -->
+  <div id="details-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/20 backdrop-blur-xs p-4">
+    <div class="glass-sheet w-full max-w-sm rounded-3xl shadow-xl border border-taupe p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-medium text-ink">Piece Details</h3>
+        <button id="close-details-btn" class="w-7 h-7 rounded-full bg-cream flex items-center justify-center text-ink/70 hover:text-ink">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-stone mb-1">Title</label>
+          <input id="edit-title" type="text" placeholder="e.g. Travertine Table Lamp" class="w-full bg-cream border border-taupe/70 rounded-xl px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-umber" />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-stone mb-1">Price / Note</label>
+          <input id="edit-price" type="text" placeholder="e.g. $240 — Studio Edition" class="w-full bg-cream border border-taupe/70 rounded-xl px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-umber" />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-stone mb-1">Source Link</label>
+          <div class="flex gap-2">
+            <input id="edit-link" type="url" placeholder="https://..." class="flex-1 bg-cream border border-taupe/70 rounded-xl px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-umber" />
+            <a id="open-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-2 rounded-xl bg-cream border border-taupe/70 text-xs font-medium text-ink hover:bg-taupe/40 items-center justify-center">
+              Visit ↗
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="save-details-btn" class="w-full py-2.5 rounded-full bg-ink text-paper text-xs font-medium hover:bg-ink/90 transition">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       BOARD SWITCHER & OPTIONS POPOVER
+  ====================================================================== -->
+  <div id="boards-modal" class="fixed inset-0 z-50 hidden items-start justify-start bg-ink/20 backdrop-blur-xs p-4 pt-16">
+    <div class="glass-sheet w-full max-w-xs rounded-3xl shadow-xl border border-taupe p-4 space-y-3 animate-fade-up">
+      <div class="flex items-center justify-between px-1">
+        <span class="font-serif text-lg font-medium text-ink">Your Scrapbooks</span>
+        <button id="close-boards-btn" class="w-7 h-7 rounded-full bg-cream flex items-center justify-center text-ink/70">✕</button>
+      </div>
+      <div id="boards-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+      <form id="new-board-form" class="flex gap-1.5 pt-2 border-t border-taupe/60">
+        <input id="new-board-input" type="text" placeholder="New board name…" class="flex-1 bg-cream border border-taupe/70 rounded-full px-3.5 py-1.5 text-xs text-ink focus:outline-none focus:border-umber" />
+        <button type="submit" class="px-3.5 py-1.5 rounded-full bg-ink text-paper text-xs font-medium">Create</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="more-modal" class="fixed inset-0 z-50 hidden items-start justify-end bg-ink/20 backdrop-blur-xs p-4 pt-16">
+    <div class="glass-sheet w-64 rounded-3xl shadow-xl border border-taupe p-2 space-y-1 animate-fade-up text-xs">
+      <button id="menu-rename-board" class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-cream transition flex items-center justify-between text-ink">
+        <span>Rename Current Board</span>
+        <span class="text-stone">✎</span>
+      </button>
+      <button id="menu-add-starters" class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-cream transition flex items-center justify-between text-ink">
+        <span>Add Editorial Samples</span>
+        <span class="text-stone">✦</span>
+      </button>
+      <button id="menu-fit-view" class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-cream transition flex items-center justify-between text-ink">
+        <span>Center All Items</span>
+        <span class="text-stone">⌖</span>
+      </button>
+      <div class="h-[1px] bg-taupe/60 my-1"></div>
+      <button id="menu-clear-board" class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-red-50 transition flex items-center justify-between text-red-700">
+        <span>Clear Canvas</span>
+        <span>⌫</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom Prompt / Confirm Dialog (Never uses window.alert or window.confirm) -->
+  <div id="dialog-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/25 backdrop-blur-xs p-4">
+    <div class="glass-sheet w-full max-w-xs rounded-3xl shadow-xl border border-taupe p-5 space-y-4 animate-fade-up">
+      <h3 id="dialog-title" class="font-serif text-xl font-medium text-ink">Confirm</h3>
+      <p id="dialog-message" class="text-xs text-ink/80 leading-relaxed"></p>
+      <input id="dialog-input" type="text" class="hidden w-full bg-cream border border-taupe/70 rounded-xl px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-umber" />
+      <div class="flex justify-end gap-2">
+        <button id="dialog-cancel" class="px-4 py-2 rounded-full text-xs font-medium text-ink/75 hover:bg-cream">Cancel</button>
+        <button id="dialog-confirm" class="px-4 py-2 rounded-full text-xs font-medium bg-ink text-paper">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div class="glass-pill shadow-pill rounded-full px-4 py-2 text-xs font-medium text-ink flex items-center gap-2">
+      <span id="toast-text">Saved</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC (IndexedDB, Infinite Canvas, AI/Edge Cutout, Touch)
+  ====================================================================== -->
+  <script type="module">
+    /* -----------------------------------------------------------------------
+       1. PWA MANIFEST & OFFLINE SERVICE WORKER REGISTRATION
+    ----------------------------------------------------------------------- */
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="120" fill="#FAF8F5"/><rect x="36" y="36" width="440" height="440" rx="96" fill="none" stroke="#D8CFC4" stroke-width="12"/><text x="256" y="315" font-family="Georgia, serif" font-style="italic" font-size="240" fill="#2C2825" text-anchor="middle">M</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+
+      const manifest = {
+        name: 'Memento — Visual Wishlist & Scrapbook',
+        short_name: 'Memento',
+        description: 'A calm, freeform visual wishlist and product scrapbook.',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#FAF8F5',
+        theme_color: '#FAF8F5',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      // Register lightweight inline Service Worker for offline caching
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE_NAME = 'memento-v1';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request)
+                .then((res) => {
+                  const clone = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+
+      // Capture install prompt
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('install-pwa-btn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('flex');
+      });
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    })();
+
+    /* -----------------------------------------------------------------------
+       2. INDEXEDDB PERSISTENT STORAGE LAYER
+    ----------------------------------------------------------------------- */
+    const DB_NAME = 'MementoScrapbookDB';
+    const DB_VERSION = 1;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('boards')) {
+            db.createObjectStore('boards', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('meta')) {
+            db.createObjectStore('meta', { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetAllBoards() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('boards', 'readonly');
+        const req = tx.objectStore('boards').getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbSaveBoard(board) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('boards', 'readwrite');
+        tx.objectStore('boards').put(board);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDeleteBoard(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('boards', 'readwrite');
+        tx.objectStore('boards').delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbSetMeta(key, value) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('meta', 'readwrite');
+        tx.objectStore('meta').put({ key, value });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbGetMeta(key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('meta', 'readonly');
+        const req = tx.objectStore('meta').get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /* -----------------------------------------------------------------------
+       3. EDITORIAL STARTER CUTOUT OBJECTS (Programmatic High-Craft Canvas Art)
+    ----------------------------------------------------------------------- */
+    function generateEditorialStarters() {
+      // Helper to render crisp editorial illustrations onto transparent & framed canvases
+      function makeArtifact(drawFn, w, h) {
+        const cutCanvas = document.createElement('canvas');
+        cutCanvas.width = w;
+        cutCanvas.height = h;
+        const cCtx = cutCanvas.getContext('2d');
+        drawFn(cCtx, w, h);
+        const cutoutDataUrl = cutCanvas.toDataURL('image/png');
+
+        // Also generate an "original studio photo" version with warm backdrop
+        const origCanvas = document.createElement('canvas');
+        origCanvas.width = w + 60;
+        origCanvas.height = h + 60;
+        const oCtx = origCanvas.getContext('2d');
+        const grad = oCtx.createLinearGradient(0, 0, origCanvas.width, origCanvas.height);
+        grad.addColorStop(0, '#EAE3D9');
+        grad.addColorStop(1, '#DCD2C4');
+        oCtx.fillStyle = grad;
+        oCtx.fillRect(0, 0, origCanvas.width, origCanvas.height);
+        oCtx.drawImage(cutCanvas, 30, 30);
+        const originalDataUrl = origCanvas.toDataURL('image/png');
+
+        return { cutoutDataUrl, originalDataUrl, width: w, height: h };
+      }
+
+      // 1. Sculptural Ceramic Amphora Vase
+      const vase = makeArtifact((ctx, w, h) => {
+        ctx.save();
+        // Body
+        const grad = ctx.createLinearGradient(40, 20, w - 40, h - 20);
+        grad.addColorStop(0, '#EDE7DE');
+        grad.addColorStop(0.55, '#DDD3C5');
+        grad.addColorStop(1, '#C5B8A6');
+        ctx.fillStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(w * 0.38, h * 0.12);
+        ctx.lineTo(w * 0.62, h * 0.12);
+        ctx.bezierCurveTo(w * 0.60, h * 0.28, w * 0.86, h * 0.42, w * 0.82, h * 0.72);
+        ctx.bezierCurveTo(w * 0.79, h * 0.88, w * 0.68, h * 0.94, w * 0.50, h * 0.94);
+        ctx.bezierCurveTo(w * 0.32, h * 0.94, w * 0.21, h * 0.88, w * 0.18, h * 0.72);
+        ctx.bezierCurveTo(w * 0.14, h * 0.42, w * 0.40, h * 0.28, w * 0.38, h * 0.12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rim lip
+        ctx.fillStyle = '#E5DDD1';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.12, w * 0.14, h * 0.025, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#8C7A6B';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.12, w * 0.10, h * 0.015, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle organic stoneware speckles
+        ctx.fillStyle = 'rgba(92, 78, 65, 0.18)';
+        for (let i = 0; i < 45; i++) {
+          const sx = w * (0.25 + ((i * 37) % 50) / 100);
+          const sy = h * (0.22 + ((i * 53) % 66) / 100);
+          ctx.beginPath();
+          ctx.arc(sx, sy, (i % 2) + 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }, 220, 290);
+
+      // 2. Tortoiseshell Architectural Sunglasses
+      const glasses = makeArtifact((ctx, w, h) => {
+        ctx.save();
+        // Left & Right Frames
+        const drawLens = (cx) => {
+          ctx.fillStyle = '#3B281E';
+          ctx.beginPath();
+          ctx.roundRect(cx - 56, 26, 112, 74, [18, 18, 34, 34]);
+          ctx.fill();
+
+          // Warm amber highlights
+          ctx.fillStyle = '#7A4B2A';
+          ctx.beginPath();
+          ctx.ellipse(cx - 28, 42, 16, 8, -0.4, 0, Math.PI * 2);
+          ctx.ellipse(cx + 32, 76, 14, 7, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tinted lens
+          const lensGrad = ctx.createLinearGradient(cx - 45, 34, cx + 45, 92);
+          lensGrad.addColorStop(0, '#5A4A3F');
+          lensGrad.addColorStop(1, '#2C2520');
+          ctx.fillStyle = lensGrad;
+          ctx.beginPath();
+          ctx.roundRect(cx - 46, 35, 92, 56, [12, 12, 26, 26]);
+          ctx.fill();
+
+          // Glass reflection sheen
+          ctx.strokeStyle = 'rgba(250, 248, 245, 0.25)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx - 28, 44);
+          ctx.lineTo(cx - 10, 80);
+          ctx.stroke();
+        };
+
+        // Bridge
+        ctx.fillStyle = '#3B281E';
+        ctx.beginPath();
+        ctx.roundRect(w / 2 - 22, 34, 44, 14, 6);
+        ctx.fill();
+
+        drawLens(w * 0.28);
+        drawLens(w * 0.72);
+        ctx.restore();
+      }, 280, 125);
+
+      // 3. Minimalist Pleated Dome Table Lamp
+      const lamp = makeArtifact((ctx, w, h) => {
+        ctx.save();
+        // Pedestal Base
+        const baseGrad = ctx.createLinearGradient(w * 0.3, h * 0.5, w * 0.7, h * 0.95);
+        baseGrad.addColorStop(0, '#B59B7E');
+        baseGrad.addColorStop(1, '#8C7258');
+        ctx.fillStyle = baseGrad;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.43, h * 0.52);
+        ctx.lineTo(w * 0.57, h * 0.52);
+        ctx.lineTo(w * 0.65, h * 0.90);
+        ctx.quadraticCurveTo(w * 0.5, h * 0.95, w * 0.35, h * 0.90);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dome Shade
+        const shadeGrad = ctx.createRadialGradient(w * 0.42, h * 0.28, 12, w * 0.5, h * 0.38, w * 0.44);
+        shadeGrad.addColorStop(0, '#FFFDF9');
+        shadeGrad.addColorStop(0.7, '#F2EAE0');
+        shadeGrad.addColorStop(1, '#DFD3C3');
+        ctx.fillStyle = shadeGrad;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.12, h * 0.54);
+        ctx.bezierCurveTo(w * 0.12, h * 0.14, w * 0.88, h * 0.14, w * 0.88, h * 0.54);
+        ctx.quadraticCurveTo(w * 0.5, h * 0.59, w * 0.12, h * 0.54);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle brass finial on top
+        ctx.fillStyle = '#9C8265';
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.21, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }, 240, 260);
+
+      // 4. Structured Espresso Leather Tote
+      const tote = makeArtifact((ctx, w, h) => {
+        ctx.save();
+        // Leather Handles
+        ctx.strokeStyle = '#4A3528';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.34, h * 0.34);
+        ctx.bezierCurveTo(w * 0.34, h * 0.08, w * 0.66, h * 0.08, w * 0.66, h * 0.34);
+        ctx.stroke();
+
+        // Tote Body
+        const bagGrad = ctx.createLinearGradient(w * 0.2, h * 0.3, w * 0.8, h * 0.92);
+        bagGrad.addColorStop(0, '#5E4434');
+        bagGrad.addColorStop(1, '#3D2B20');
+        ctx.fillStyle = bagGrad;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.20, h * 0.32);
+        ctx.lineTo(w * 0.80, h * 0.32);
+        ctx.lineTo(w * 0.75, h * 0.88);
+        ctx.quadraticCurveTo(w * 0.74, h * 0.93, w * 0.68, h * 0.93);
+        ctx.lineTo(w * 0.32, h * 0.93);
+        ctx.quadraticCurveTo(w * 0.26, h * 0.93, w * 0.25, h * 0.88);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle stitching line
+        ctx.strokeStyle = 'rgba(235, 220, 204, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(w * 0.26, h * 0.37, w * 0.48, h * 0.50);
+        ctx.restore();
+      }, 240, 270);
+
+      return [
+        {
+          id: 'starter-vase-' + Date.now(),
+          ...vase,
+          x: -170,
+          y: -150,
+          scale: 0.95,
+          rotation: -4,
+          zIndex: 1,
+          mode: 'cutout',
+          title: 'Raw Stoneware Amphora',
+          price: '€145',
+          link: ''
+        },
+        {
+          id: 'starter-lamp-' + (Date.now() + 1),
+          ...lamp,
+          x: 70,
+          y: -170,
+          scale: 0.92,
+          rotation: 3,
+          zIndex: 2,
+          mode: 'cutout',
+          title: 'Pleated Dome Lamp',
+          price: '$290',
+          link: ''
+        },
+        {
+          id: 'starter-glasses-' + (Date.now() + 2),
+          ...glasses,
+          x: -150,
+          y: 120,
+          scale: 0.85,
+          rotation: -7,
+          zIndex: 3,
+          mode: 'cutout',
+          title: 'Acetate Sun Frames',
+          price: '€210',
+          link: ''
+        },
+        {
+          id: 'starter-tote-' + (Date.now() + 3),
+          ...tote,
+          x: 90,
+          y: 70,
+          scale: 0.9,
+          rotation: 5,
+          zIndex: 4,
+          mode: 'cutout',
+          title: 'Structured Calfskin Tote',
+          price: '$420',
+          link: ''
+        }
+      ];
+    }
+
+    /* -----------------------------------------------------------------------
+       4. APPLICATION STATE & COORDINATE SYSTEM
+    ----------------------------------------------------------------------- */
+    const state = {
+      boards: [],
+      currentBoardId: null,
+      items: [],
+      selectedId: null,
+      camera: { x: 0, y: 0, zoom: 1 }, // Camera centers world (0,0) in viewport center
+      isPanning: false,
+      spacePressed: false,
+      dragMode: null, // 'pan' | 'move' | 'resize' | 'rotate' | 'pinch'
+      pointerStart: { x: 0, y: 0 },
+      itemStart: null,
+      activeHandle: null,
+      activePointers: new Map(),
+      pinchStart: null,
+      saveTimer: null
+    };
+
+    const viewportEl = document.getElementById('viewport');
+    const worldEl = document.getElementById('world');
+    const dotGridEl = document.getElementById('dot-grid');
+    const itemsLayerEl = document.getElementById('items-layer');
+    const selectionOverlayEl = document.getElementById('selection-overlay');
+    const selectionBoxEl = document.getElementById('selection-box');
+    const objectToolbarEl = document.getElementById('object-toolbar');
+    const zoomResetBtn = document.getElementById('zoom-reset-btn');
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+    }
+
+    // Convert Screen Coordinates -> World Coordinates
+    function screenToWorld(sx, sy) {
+      const rect = viewportEl.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      return {
+        x: (sx - rect.left - cx - state.camera.x) / state.camera.zoom,
+        y: (sy - rect.top - cy - state.camera.y) / state.camera.zoom
+      };
+    }
+
+    // Convert World Coordinates -> Screen Coordinates
+    function worldToScreen(wx, wy) {
+      const rect = viewportEl.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      return {
+        x: wx * state.camera.zoom + cx + state.camera.x,
+        y: wy * state.camera.zoom + cy + state.camera.y
+      };
+    }
+
+    function updateCameraTransform() {
+      const rect = viewportEl.getBoundingClientRect();
+      const tx = rect.width / 2 + state.camera.x;
+      const ty = rect.height / 2 + state.camera.y;
+      worldEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${state.camera.zoom})`;
+
+      // Smoothly scale & pan subtle dot-grid background
+      const baseSpacing = 28;
+      const scaledSpacing = baseSpacing * state.camera.zoom;
+      const dotSize = Math.max(1, Math.min(2.2, 1.35 * state.camera.zoom));
+      dotGridEl.style.backgroundImage = `radial-gradient(circle, rgba(166, 159, 152, 0.42) ${dotSize}px, transparent ${dotSize}px)`;
+      dotGridEl.style.backgroundSize = `${scaledSpacing}px ${scaledSpacing}px`;
+      dotGridEl.style.backgroundPosition = `${tx}px ${ty}px`;
+
+      zoomResetBtn.textContent = `${Math.round(state.camera.zoom * 100)}%`;
+      updateSelectionOverlay();
+    }
+
+    function zoomAtPoint(newZoom, screenX, screenY) {
+      const clampedZoom = Math.min(4, Math.max(0.2, newZoom));
+      const rect = viewportEl.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+
+      const worldX = (screenX - rect.left - cx - state.camera.x) / state.camera.zoom;
+      const worldY = (screenY - rect.top - cy - state.camera.y) / state.camera.zoom;
+
+      state.camera.zoom = clampedZoom;
+      state.camera.x = screenX - rect.left - cx - worldX * clampedZoom;
+      state.camera.y = screenY - rect.top - cy - worldY * clampedZoom;
+
+      updateCameraTransform();
+      schedulePersist();
+    }
+
+    function schedulePersist() {
+      clearTimeout(state.saveTimer);
+      state.saveTimer = setTimeout(async () => {
+        const board = state.boards.find((b) => b.id === state.currentBoardId);
+        if (!board) return;
+        board.items = state.items;
+        board.camera = { ...state.camera };
+        board.updatedAt = Date.now();
+        await dbSaveBoard(board);
+      }, 300);
+    }
+
+    /* -----------------------------------------------------------------------
+       5. RENDERING ITEMS & SELECTION BOUNDING BOX
+    ----------------------------------------------------------------------- */
+    function renderAllItems() {
+      itemsLayerEl.innerHTML = '';
+      const sorted = [...state.items].sort((a, b) => a.zIndex - b.zIndex);
+
+      for (const item of sorted) {
+        const el = document.createElement('div');
+        el.dataset.id = item.id;
+        el.className = 'scrapbook-item absolute top-0 left-0 cursor-move select-none group';
+        const w = item.width * item.scale;
+        const h = item.height * item.scale;
+
+        el.style.width = `${w}px`;
+        el.style.height = `${h}px`;
+        el.style.zIndex = item.zIndex;
+        el.style.transform = `translate3d(${item.x - w / 2}px, ${item.y - h / 2}px, 0) rotate(${item.rotation}deg)`;
+
+        const img = document.createElement('img');
+        img.src = item.mode === 'original' && item.originalDataUrl ? item.originalDataUrl : item.cutoutDataUrl;
+        img.draggable = false;
+        img.alt = item.title || 'Scrapbook piece';
+        img.className = `w-full h-full object-contain pointer-events-none transition-filter duration-200 ${
+          item.mode === 'original' ? 'original-frame bg-cream' : 'cutout-shadow'
+        }`;
+
+        el.appendChild(img);
+
+        // Subtle editorial caption tag if title or price exists (visible on hover or selection)
+        if (item.title || item.price) {
+          const tag = document.createElement('div');
+          tag.className = `item-caption pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-paper/90 border border-taupe/70 text-[10px] text-ink/85 shadow-xs transition-opacity duration-150 ${
+            state.selectedId === item.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+          }`;
+          tag.textContent = [item.title, item.price].filter(Boolean).join(' · ');
+          el.appendChild(tag);
+        }
+
+        itemsLayerEl.appendChild(el);
+      }
+
+      updateSelectionOverlay();
+    }
+
+    function updateItemElement(item) {
+      const el = itemsLayerEl.querySelector(`[data-id="${item.id}"]`);
+      if (!el) return;
+      const w = item.width * item.scale;
+      const h = item.height * item.scale;
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      el.style.zIndex = item.zIndex;
+      el.style.transform = `translate3d(${item.x - w / 2}px, ${item.y - h / 2}px, 0) rotate(${item.rotation}deg)`;
+    }
+
+    function selectItem(id) {
+      state.selectedId = id;
+      const item = state.items.find((i) => i.id === id);
+
+      // Update caption visibility
+      itemsLayerEl.querySelectorAll('.item-caption').forEach((c) => c.classList.add('opacity-0'));
+      if (item) {
+        const activeCap = itemsLayerEl.querySelector(`[data-id="${id}"] .item-caption`);
+        if (activeCap) activeCap.classList.remove('opacity-0');
+      }
+
+      if (!item) {
+        selectionOverlayEl.classList.add('hidden');
+        objectToolbarEl.classList.add('hidden');
+        return;
+      }
+
+      selectionOverlayEl.classList.remove('hidden');
+      objectToolbarEl.classList.remove('hidden');
+
+      // Update toolbar buttons state
+      document.getElementById('act-mode-label').textContent = item.mode === 'cutout' ? 'Original' : 'Cutout';
+      const noteDot = document.getElementById('note-dot');
+      if (item.title || item.price || item.link) {
+        noteDot.classList.remove('hidden');
+      } else {
+        noteDot.classList.add('hidden');
+      }
+
+      updateSelectionOverlay();
+    }
+
+    function updateSelectionOverlay() {
+      if (!state.selectedId) return;
+      const item = state.items.find((i) => i.id === state.selectedId);
+      if (!item) {
+        selectItem(null);
+        return;
+      }
+
+      const screenPos = worldToScreen(item.x, item.y);
+      const sw = item.width * item.scale * state.camera.zoom;
+      const sh = item.height * item.scale * state.camera.zoom;
+
+      selectionBoxEl.style.width = `${sw}px`;
+      selectionBoxEl.style.height = `${sh}px`;
+      selectionBoxEl.style.left = `${screenPos.x - sw / 2}px`;
+      selectionBoxEl.style.top = `${screenPos.y - sh / 2}px`;
+      selectionBoxEl.style.transform = `rotate(${item.rotation}deg)`;
+    }
+
+    /* -----------------------------------------------------------------------
+       6. INFINITE CANVAS & OBJECT MULTI-TOUCH / MOUSE GESTURES
+    ----------------------------------------------------------------------- */
+    function getPointerDistance(p1, p2) {
+      return Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY);
+    }
+    function getPointerAngle(p1, p2) {
+      return (Math.atan2(p2.clientY - p1.clientY, p2.clientX - p1.clientX) * 180) / Math.PI;
+    }
+    function getPointerMidpoint(p1, p2) {
+      return { x: (p1.clientX + p2.clientX) / 2, y: (p1.clientY + p2.clientY) / 2 };
+    }
+
+    viewportEl.addEventListener('pointerdown', (e) => {
+      viewportEl.setPointerCapture(e.pointerId);
+      state.activePointers.set(e.pointerId, e);
+
+      // Two-finger gesture (Pinch Zoom + Pan OR Two-finger Object Scale/Rotate)
+      if (state.activePointers.size === 2) {
+        const pts = Array.from(state.activePointers.values());
+        const dist = getPointerDistance(pts[0], pts[1]);
+        const angle = getPointerAngle(pts[0], pts[1]);
+        const mid = getPointerMidpoint(pts[0], pts[1]);
+        const selectedItem = state.items.find((i) => i.id === state.selectedId);
+
+        state.dragMode = 'pinch';
+        state.pinchStart = {
+          dist,
+          angle,
+          mid,
+          cameraZoom: state.camera.zoom,
+          cameraX: state.camera.x,
+          cameraY: state.camera.y,
+          item: selectedItem ? { ...selectedItem } : null
+        };
+        return;
+      }
+
+      // Check if clicking rotation handle
+      if (e.target.closest('#handle-rotate') && state.selectedId) {
+        const item = state.items.find((i) => i.id === state.selectedId);
+        if (!item) return;
+        state.dragMode = 'rotate';
+        state.itemStart = { ...item };
+        return;
+      }
+
+      // Check if clicking corner resize handle
+      const resizeHandle = e.target.closest('.resize-handle');
+      if (resizeHandle && state.selectedId) {
+        const item = state.items.find((i) => i.id === state.selectedId);
+        if (!item) return;
+        state.dragMode = 'resize';
+        state.activeHandle = resizeHandle.dataset.handle;
+        state.pointerStart = { x: e.clientX, y: e.clientY };
+        state.itemStart = { ...item };
+        return;
+      }
+
+      // Check if clicking a scrapbook item
+      const itemEl = e.target.closest('.scrapbook-item');
+      if (itemEl && !state.spacePressed) {
+        const id = itemEl.dataset.id;
+        selectItem(id);
+        const item = state.items.find((i) => i.id === id);
+        state.dragMode = 'move';
+        state.pointerStart = { x: e.clientX, y: e.clientY };
+        state.itemStart = { ...item };
+        return;
+      }
+
+      // Otherwise, clicking empty canvas -> deselect and pan
+      if (!e.target.closest('#selection-box')) {
+        selectItem(null);
+      }
+      state.dragMode = 'pan';
+      state.pointerStart = { x: e.clientX - state.camera.x, y: e.clientY - state.camera.y };
+    });
+
+    viewportEl.addEventListener('pointermove', (e) => {
+      if (state.activePointers.has(e.pointerId)) {
+        state.activePointers.set(e.pointerId, e);
+      }
+
+      // Handle Two-Finger Pinch / Twist
+      if (state.dragMode === 'pinch' && state.activePointers.size === 2 && state.pinchStart) {
+        const pts = Array.from(state.activePointers.values());
+        const dist = getPointerDistance(pts[0], pts[1]);
+        const angle = getPointerAngle(pts[0], pts[1]);
+        const mid = getPointerMidpoint(pts[0], pts[1]);
+
+        const scaleFactor = dist / state.pinchStart.dist;
+        const angleDelta = angle - state.pinchStart.angle;
+
+        if (state.pinchStart.item) {
+          // Pinch-scale & twist-rotate selected item directly
+          const item = state.items.find((i) => i.id === state.pinchStart.item.id);
+          if (item) {
+            item.scale = Math.min(5, Math.max(0.15, state.pinchStart.item.scale * scaleFactor));
+            item.rotation = state.pinchStart.item.rotation + angleDelta;
+            item.x = state.pinchStart.item.x + (mid.x - state.pinchStart.mid.x) / state.camera.zoom;
+            item.y = state.pinchStart.item.y + (mid.y - state.pinchStart.mid.y) / state.camera.zoom;
+            updateItemElement(item);
+            updateSelectionOverlay();
+          }
+        } else {
+          // Pinch-zoom & pan the infinite canvas
+          const newZoom = Math.min(4, Math.max(0.2, state.pinchStart.cameraZoom * scaleFactor));
+          const rect = viewportEl.getBoundingClientRect();
+          const cx = rect.width / 2;
+          const cy = rect.height / 2;
+          const worldMidX = (state.pinchStart.mid.x - rect.left - cx - state.pinchStart.cameraX) / state.pinchStart.cameraZoom;
+          const worldMidY = (state.pinchStart.mid.y - rect.top - cy - state.pinchStart.cameraY) / state.pinchStart.cameraZoom;
+
+          state.camera.zoom = newZoom;
+          state.camera.x = mid.x - rect.left - cx - worldMidX * newZoom;
+          state.camera.y = mid.y - rect.top - cy - worldMidY * newZoom;
+          updateCameraTransform();
+        }
+        return;
+      }
+
+      if (state.dragMode === 'pan') {
+        state.camera.x = e.clientX - state.pointerStart.x;
+        state.camera.y = e.clientY - state.pointerStart.y;
+        updateCameraTransform();
+        return;
+      }
+
+      if (state.dragMode === 'move' && state.itemStart) {
+        const item = state.items.find((i) => i.id === state.itemStart.id);
+        if (!item) return;
+        const dx = (e.clientX - state.pointerStart.x) / state.camera.zoom;
+        const dy = (e.clientY - state.pointerStart.y) / state.camera.zoom;
+        item.x = state.itemStart.x + dx;
+        item.y = state.itemStart.y + dy;
+        updateItemElement(item);
+        updateSelectionOverlay();
+        return;
+      }
+
+      if (state.dragMode === 'rotate' && state.itemStart) {
+        const item = state.items.find((i) => i.id === state.itemStart.id);
+        if (!item) return;
+        const centerScreen = worldToScreen(item.x, item.y);
+        const rad = Math.atan2(e.clientY - centerScreen.y, e.clientX - centerScreen.x);
+        let deg = (rad * 180) / Math.PI + 90;
+        // Subtle snap every 45 degrees within 3 deg
+        const snap = Math.round(deg / 45) * 45;
+        if (Math.abs(deg - snap) < 3) deg = snap;
+        item.rotation = deg;
+        updateItemElement(item);
+        updateSelectionOverlay();
+        return;
+      }
+
+      if (state.dragMode === 'resize' && state.itemStart) {
+        const item = state.items.find((i) => i.id === state.itemStart.id);
+        if (!item) return;
+        const centerScreen = worldToScreen(item.x, item.y);
+        const startDist = Math.hypot(state.pointerStart.x - centerScreen.x, state.pointerStart.y - centerScreen.y);
+        const currDist = Math.hypot(e.clientX - centerScreen.x, e.clientY - centerScreen.y);
+        if (startDist > 5) {
+          const ratio = currDist / startDist;
+          item.scale = Math.min(6, Math.max(0.15, state.itemStart.scale * ratio));
+          updateItemElement(item);
+          updateSelectionOverlay();
+        }
+      }
+    });
+
+    function endPointerGesture(e) {
+      state.activePointers.delete(e.pointerId);
+      if (state.activePointers.size === 0) {
+        if (state.dragMode) {
+          schedulePersist();
+        }
+        state.dragMode = null;
+        state.itemStart = null;
+        state.pinchStart = null;
+      }
+    }
+
+    viewportEl.addEventListener('pointerup', endPointerGesture);
+    viewportEl.addEventListener('pointercancel', endPointerGesture);
+
+    // Mouse Wheel Zoom (centered on cursor)
+    viewportEl.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.09 : 0.91;
+        zoomAtPoint(state.camera.zoom * factor, e.clientX, e.clientY);
+      },
+      { passive: false }
+    );
+
+    // Zoom Buttons
+    document.getElementById('zoom-in-btn').addEventListener('click', () => {
+      const rect = viewportEl.getBoundingClientRect();
+      zoomAtPoint(state.camera.zoom * 1.2, rect.width / 2, rect.height / 2);
+    });
+    document.getElementById('zoom-out-btn').addEventListener('click', () => {
+      const rect = viewportEl.getBoundingClientRect();
+      zoomAtPoint(state.camera.zoom * 0.82, rect.width / 2, rect.height / 2);
+    });
+    zoomResetBtn.addEventListener('click', () => {
+      state.camera = { x: 0, y: 0, zoom: 1 };
+      updateCameraTransform();
+      schedulePersist();
+    });
+
+    // Spacebar Pan & Delete Key Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') {
+        state.spacePressed = true;
+        viewportEl.style.cursor = 'grab';
+      }
+      if ((e.key === 'Backspace' || e.key === 'Delete') && state.selectedId) {
+        deleteSelectedItem();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        state.spacePressed = false;
+        viewportEl.style.cursor = '';
+      }
+    });
+
+    /* -----------------------------------------------------------------------
+       7. REAL CLIENT-SIDE BACKGROUND REMOVAL + STUDIO TOUCH-UP ENGINE
+    ----------------------------------------------------------------------- */
+    let imglyRemoveBackground = null;
+    // Preload @imgly/background-removal lazily in background so it's ready
+    import('https://esm.sh/@imgly/background-removal@1.4.5')
+      .then((mod) => {
+        imglyRemoveBackground = mod.removeBackground || mod.default;
+      })
+      .catch(() => {
+        // Fallback smart edge-aware flood-fill cutout is built-in and works 100% offline
+      });
+
+    // Smart Edge-Aware Flood-Fill Background Removal (Fast, Offline-Ready & Adjustable)
+    function smartEdgeCutout(sourceImg, tolerance = 34) {
+      const maxDim = 900;
+      let w = sourceImg.naturalWidth || sourceImg.width;
+      let h = sourceImg.naturalHeight || sourceImg.height;
+      if (w > maxDim || h > maxDim) {
+        const r = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * r);
+        h = Math.round(h * r);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(sourceImg, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      // Sample border pixels to find dominant background colors
+      const borderSamples = [];
+      for (let x = 0; x < w; x += Math.max(1, Math.floor(w / 40))) {
+        borderSamples.push(0 * w + x, (h - 1) * w + x);
+      }
+      for (let y = 0; y < h; y += Math.max(1, Math.floor(h / 40))) {
+        borderSamples.push(y * w + 0, y * w + (w - 1));
+      }
+
+      // Flood-fill BFS from image edges matching background color within tolerance
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0;
+      let tail = 0;
+
+      // Seed all 4 edges
+      for (let x = 0; x < w; x++) {
+        queue[tail++] = x;
+        visited[x] = 1;
+        const bottom = (h - 1) * w + x;
+        queue[tail++] = bottom;
+        visited[bottom] = 1;
+      }
+      for (let y = 1; y < h - 1; y++) {
+        const left = y * w;
+        queue[tail++] = left;
+        visited[left] = 1;
+        const right = y * w + (w - 1);
+        queue[tail++] = right;
+        visited[right] = 1;
+      }
+
+      const tolSq = (tolerance * 1.75) ** 2;
+      const softTolSq = ((tolerance + 14) * 1.75) ** 2;
+
+      while (head < tail) {
+        const idx = queue[head++];
+        const p = idx * 4;
+        const r = data[p];
+        const g = data[p + 1];
+        const b = data[p + 2];
+
+        // Check distance to nearest border sample
+        let minDistSq = Infinity;
+        for (let i = 0; i < borderSamples.length; i += 2) {
+          const sp = borderSamples[i] * 4;
+          const dr = r - data[sp];
+          const dg = g - data[sp + 1];
+          const db = b - data[sp + 2];
+          const dSq = dr * dr + dg * dg + db * db;
+          if (dSq < minDistSq) minDistSq = dSq;
+          if (minDistSq < tolSq * 0.25) break;
+        }
+
+        if (minDistSq <= tolSq) {
+          data[p + 3] = 0; // Transparent background
+          const x = idx % w;
+          const y = (idx - x) / w;
+
+          if (x > 0 && !visited[idx - 1]) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
+          if (x < w - 1 && !visited[idx + 1]) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
+          if (y > 0 && !visited[idx - w]) { visited[idx - w] = 1; queue[tail++] = idx - w; }
+          if (y < h - 1 && !visited[idx + w]) { visited[idx + w] = 1; queue[tail++] = idx + w; }
+        } else if (minDistSq <= softTolSq) {
+          // Feather anti-aliased edge
+          const alphaRatio = (Math.sqrt(minDistSq) - Math.sqrt(tolSq)) / (Math.sqrt(softTolSq) - Math.sqrt(tolSq));
+          data[p + 3] = Math.round(data[p + 3] * Math.min(1, Math.max(0, alphaRatio)));
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      return trimTransparentBounds(canvas);
+    }
+
+    // Trim excess transparent whitespace around cutout object
+    function trimTransparentBounds(canvas) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      let minX = w, minY = h, maxX = 0, maxY = 0;
+      let found = false;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] > 18) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            found = true;
+          }
+        }
+      }
+
+      if (!found) return canvas;
+      const pad = 8;
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(w - 1, maxX + pad);
+      maxY = Math.min(h - 1, maxY + pad);
+
+      const tw = maxX - minX + 1;
+      const th = maxY - minY + 1;
+      const trimmed = document.createElement('canvas');
+      trimmed.width = tw;
+      trimmed.height = th;
+      trimmed.getContext('2d').drawImage(canvas, minX, minY, tw, th, 0, 0, tw, th);
+      return trimmed;
+    }
+
+    /* -----------------------------------------------------------------------
+       8. CUTOUT STUDIO MODAL (Upload + AI/Edge Removal + Brush Refinement)
+    ----------------------------------------------------------------------- */
+    const studio = {
+      open: false,
+      editingItemId: null,
+      originalImg: null,
+      originalDataUrl: '',
+      cutoutCanvas: document.createElement('canvas'),
+      viewMode: 'cutout', // 'cutout' | 'original'
+      brushMode: 'erase', // 'erase' | 'restore'
+      brushSize: 22,
+      isDrawing: false,
+      lastPt: null
+    };
+
+    const cutoutModal = document.getElementById('cutout-modal');
+    const studioCanvas = document.getElementById('studio-canvas');
+    const studioCtx = studioCanvas.getContext('2d');
+    const studioLoader = document.getElementById('studio-loader');
+
+    function renderStudioCanvas() {
+      if (!studio.originalImg) return;
+      if (studio.viewMode === 'original') {
+        studioCanvas.width = studio.originalImg.naturalWidth || studio.originalImg.width;
+        studioCanvas.height = studio.originalImg.naturalHeight || studio.originalImg.height;
+        studioCtx.clearRect(0, 0, studioCanvas.width, studioCanvas.height);
+        studioCtx.drawImage(studio.originalImg, 0, 0);
+      } else {
+        studioCanvas.width = studio.cutoutCanvas.width;
+        studioCanvas.height = studio.cutoutCanvas.height;
+        studioCtx.clearRect(0, 0, studioCanvas.width, studioCanvas.height);
+        studioCtx.drawImage(studio.cutoutCanvas, 0, 0);
+      }
+    }
+
+    function setStudioTab(mode) {
+      studio.viewMode = mode;
+      const btnCut = document.getElementById('studio-tab-cutout');
+      const btnOrig = document.getElementById('studio-tab-original');
+      const toolsPanel = document.getElementById('cutout-tools-panel');
+
+      if (mode === 'cutout') {
+        btnCut.className = 'px-3 py-1 rounded-full bg-ink text-paper font-medium transition';
+        btnOrig.className = 'px-3 py-1 rounded-full text-ink/75 hover:text-ink font-medium transition';
+        toolsPanel.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        btnOrig.className = 'px-3 py-1 rounded-full bg-ink text-paper font-medium transition';
+        btnCut.className = 'px-3 py-1 rounded-full text-ink/75 hover:text-ink font-medium transition';
+        toolsPanel.classList.add('opacity-40', 'pointer-events-none');
+      }
+      renderStudioCanvas();
+    }
+
+    async function openCutoutStudioWithImage(fileOrDataUrl, existingItem = null) {
+      studio.open = true;
+      studio.editingItemId = existingItem ? existingItem.id : null;
+      cutoutModal.classList.remove('hidden');
+      cutoutModal.classList.add('flex');
+      studioLoader.classList.remove('hidden');
+      document.getElementById('tolerance-row').classList.add('hidden');
+
+      document.getElementById('meta-title').value = existingItem?.title || '';
+      document.getElementById('meta-price').value = existingItem?.price || '';
+      document.getElementById('meta-link').value = existingItem?.link || '';
+      document.getElementById('save-cutout-btn').textContent = existingItem ? 'Update Piece' : 'Place on Canvas';
+
+      // Load image element
+      const dataUrl = typeof fileOrDataUrl === 'string'
+        ? fileOrDataUrl
+        : await new Promise((res) => {
+            const reader = new FileReader();
+            reader.onload = () => res(reader.result);
+            reader.readAsDataURL(fileOrDataUrl);
+          });
+
+      const img = new Image();
+      img.src = dataUrl;
+      await new Promise((res) => { img.onload = res; });
+
+      // Scale down excessively huge camera photos (>1200px) for snappy mobile performance & IndexedDB efficiency
+      const maxUploadDim = 1100;
+      let w = img.naturalWidth;
+      let h = img.naturalHeight;
+      if (w > maxUploadDim || h > maxUploadDim) {
+        const ratio = Math.min(maxUploadDim / w, maxUploadDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+        const scaledCanvas = document.createElement('canvas');
+        scaledCanvas.width = w;
+        scaledCanvas.height = h;
+        scaledCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        studio.originalDataUrl = scaledCanvas.toDataURL('image/jpeg', 0.9);
+        const scaledImg = new Image();
+        scaledImg.src = studio.originalDataUrl;
+        await new Promise((res) => { scaledImg.onload = res; });
+        studio.originalImg = scaledImg;
+      } else {
+        studio.originalImg = img;
+        studio.originalDataUrl = dataUrl;
+      }
+
+      // If refining an existing item, load its current cutout directly
+      if (existingItem) {
+        const cutImg = new Image();
+        cutImg.src = existingItem.cutoutDataUrl;
+        await new Promise((res) => { cutImg.onload = res; });
+        studio.cutoutCanvas.width = studio.originalImg.width;
+        studio.cutoutCanvas.height = studio.originalImg.height;
+        const ctx = studio.cutoutCanvas.getContext('2d');
+        ctx.clearRect(0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+        ctx.drawImage(cutImg, 0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+        studioLoader.classList.add('hidden');
+        document.getElementById('cutout-status-text').textContent = 'Paint to erase or restore edges';
+        setStudioTab('cutout');
+        return;
+      }
+
+      // Run Real Client-Side Background Removal
+      document.getElementById('studio-loader-label').textContent = 'Isolating object…';
+      document.getElementById('cutout-status-text').textContent = 'Removing background…';
+
+      try {
+        if (imglyRemoveBackground) {
+          const blob = await (await fetch(studio.originalDataUrl)).blob();
+          const resultBlob = await imglyRemoveBackground(blob, {
+            progress: (key, current, total) => {
+              if (total > 0) {
+                const pct = Math.round((current / total) * 100);
+                document.getElementById('studio-loader-label').textContent = `AI Cutout (${pct}%)…`;
+              }
+            }
+          });
+          const resUrl = URL.createObjectURL(resultBlob);
+          const aiImg = new Image();
+          aiImg.src = resUrl;
+          await new Promise((res) => { aiImg.onload = res; });
+
+          studio.cutoutCanvas.width = studio.originalImg.width;
+          studio.cutoutCanvas.height = studio.originalImg.height;
+          const ctx = studio.cutoutCanvas.getContext('2d');
+          ctx.clearRect(0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+          ctx.drawImage(aiImg, 0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+          URL.revokeObjectURL(resUrl);
+          document.getElementById('cutout-status-text').textContent = 'AI cutout ready — refine with brush or place on board';
+        } else {
+          throw new Error('Fallback to edge cutout');
+        }
+      } catch (err) {
+        // Reliable instant edge-aware cutout fallback
+        const edgeRes = smartEdgeCutout(studio.originalImg, 34);
+        studio.cutoutCanvas.width = studio.originalImg.width;
+        studio.cutoutCanvas.height = studio.originalImg.height;
+        const ctx = studio.cutoutCanvas.getContext('2d');
+        ctx.clearRect(0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+        ctx.drawImage(edgeRes, 0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+        document.getElementById('cutout-status-text').textContent = 'Cutout ready — adjust Smart Edge or refine with brush';
+      }
+
+      studioLoader.classList.add('hidden');
+      setStudioTab('cutout');
+    }
+
+    // Studio Touch-Up Brush Drawing (Erase / Restore)
+    function getStudioCoords(e) {
+      const rect = studioCanvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * studioCanvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * studioCanvas.height
+      };
+    }
+
+    function applyStudioBrush(pt) {
+      if (studio.viewMode !== 'cutout') return;
+      const ctx = studio.cutoutCanvas.getContext('2d');
+      const scaledBrush = (studio.brushSize / studioCanvas.getBoundingClientRect().width) * studioCanvas.width;
+
+      ctx.save();
+      if (studio.brushMode === 'erase') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0,0,0,1)';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, scaledBrush / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Restore pixels from original image
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, scaledBrush / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(studio.originalImg, 0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+      }
+      ctx.restore();
+      renderStudioCanvas();
+    }
+
+    studioCanvas.addEventListener('pointerdown', (e) => {
+      if (studio.viewMode !== 'cutout') return;
+      studioCanvas.setPointerCapture(e.pointerId);
+      studio.isDrawing = true;
+      const pt = getStudioCoords(e);
+      studio.lastPt = pt;
+      applyStudioBrush(pt);
+    });
+
+    studioCanvas.addEventListener('pointermove', (e) => {
+      if (!studio.isDrawing) return;
+      const pt = getStudioCoords(e);
+      // Interpolate points for smooth strokes
+      const dist = Math.hypot(pt.x - studio.lastPt.x, pt.y - studio.lastPt.y);
+      const steps = Math.max(1, Math.ceil(dist / 4));
+      for (let i = 1; i <= steps; i++) {
+        const ix = studio.lastPt.x + ((pt.x - studio.lastPt.x) * i) / steps;
+        const iy = studio.lastPt.y + ((pt.y - studio.lastPt.y) * i) / steps;
+        applyStudioBrush({ x: ix, y: iy });
+      }
+      studio.lastPt = pt;
+    });
+
+    studioCanvas.addEventListener('pointerup', () => {
+      studio.isDrawing = false;
+    });
+
+    // Studio UI Wiring
+    document.getElementById('studio-tab-cutout').addEventListener('click', () => setStudioTab('cutout'));
+    document.getElementById('studio-tab-original').addEventListener('click', () => setStudioTab('original'));
+
+    const toolEraseBtn = document.getElementById('tool-erase');
+    const toolRestoreBtn = document.getElementById('tool-restore');
+    const toolAutoEdgeBtn = document.getElementById('tool-auto-edge');
+    const toleranceRow = document.getElementById('tolerance-row');
+
+    function updateBrushToolUI(active) {
+      [toolEraseBtn, toolRestoreBtn, toolAutoEdgeBtn].forEach((b) => {
+        b.className = 'px-3 py-1 rounded-full text-xs font-medium text-ink/70 hover:text-ink transition';
+      });
+      active.className = 'px-3 py-1 rounded-full text-xs font-medium bg-paper text-ink shadow-xs transition';
+    }
+
+    toolEraseBtn.addEventListener('click', () => {
+      studio.brushMode = 'erase';
+      toleranceRow.classList.add('hidden');
+      updateBrushToolUI(toolEraseBtn);
+    });
+    toolRestoreBtn.addEventListener('click', () => {
+      studio.brushMode = 'restore';
+      toleranceRow.classList.add('hidden');
+      updateBrushToolUI(toolRestoreBtn);
+    });
+    toolAutoEdgeBtn.addEventListener('click', () => {
+      toleranceRow.classList.remove('hidden');
+      toleranceRow.classList.add('flex');
+      updateBrushToolUI(toolAutoEdgeBtn);
+      const tol = parseInt(document.getElementById('tolerance-slider').value, 10);
+      const edgeRes = smartEdgeCutout(studio.originalImg, tol);
+      studio.cutoutCanvas.width = studio.originalImg.width;
+      studio.cutoutCanvas.height = studio.originalImg.height;
+      const ctx = studio.cutoutCanvas.getContext('2d');
+      ctx.clearRect(0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+      ctx.drawImage(edgeRes, 0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+      renderStudioCanvas();
+    });
+
+    document.getElementById('tolerance-slider').addEventListener('input', (e) => {
+      const tol = parseInt(e.target.value, 10);
+      document.getElementById('tolerance-val').textContent = tol;
+      const edgeRes = smartEdgeCutout(studio.originalImg, tol);
+      studio.cutoutCanvas.width = studio.originalImg.width;
+      studio.cutoutCanvas.height = studio.originalImg.height;
+      const ctx = studio.cutoutCanvas.getContext('2d');
+      ctx.clearRect(0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+      ctx.drawImage(edgeRes, 0, 0, studio.cutoutCanvas.width, studio.cutoutCanvas.height);
+      renderStudioCanvas();
+    });
+
+    document.getElementById('brush-size-slider').addEventListener('input', (e) => {
+      studio.brushSize = parseInt(e.target.value, 10);
+    });
+
+    function closeCutoutModal() {
+      studio.open = false;
+      cutoutModal.classList.add('hidden');
+      cutoutModal.classList.remove('flex');
+    }
+
+    document.getElementById('close-cutout-modal').addEventListener('click', closeCutoutModal);
+    document.getElementById('cancel-cutout-btn').addEventListener('click', closeCutoutModal);
+
+    document.getElementById('save-cutout-btn').addEventListener('click', () => {
+      const trimmedCanvas = trimTransparentBounds(studio.cutoutCanvas);
+      const cutoutDataUrl = trimmedCanvas.toDataURL('image/png');
+      const title = document.getElementById('meta-title').value.trim();
+      const price = document.getElementById('meta-price').value.trim();
+      const link = document.getElementById('meta-link').value.trim();
+
+      if (studio.editingItemId) {
+        const item = state.items.find((i) => i.id === studio.editingItemId);
+        if (item) {
+          item.cutoutDataUrl = cutoutDataUrl;
+          item.mode = studio.viewMode;
+          item.title = title;
+          item.price = price;
+          item.link = link;
+        }
+        renderAllItems();
+        selectItem(studio.editingItemId);
+        schedulePersist();
+        closeCutoutModal();
+        showToast('Piece updated');
+        return;
+      }
+
+      // Normalize initial display dimensions so any photo fits nicely on canvas
+      const maxInitialDim = 260;
+      const srcW = studio.viewMode === 'cutout' ? trimmedCanvas.width : studio.originalImg.width;
+      const srcH = studio.viewMode === 'cutout' ? trimmedCanvas.height : studio.originalImg.height;
+      const fitRatio = Math.min(1, maxInitialDim / Math.max(srcW, srcH));
+      const w = Math.max(60, Math.round(srcW * fitRatio));
+      const h = Math.max(60, Math.round(srcH * fitRatio));
+
+      // Place at current center of user's viewport with a tiny organic offset
+      const rect = viewportEl.getBoundingClientRect();
+      const centerWorld = screenToWorld(rect.width / 2, rect.height / 2);
+      const maxZ = state.items.reduce((m, i) => Math.max(m, i.zIndex), 0);
+
+      const newItem = {
+        id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        cutoutDataUrl,
+        originalDataUrl: studio.originalDataUrl,
+        width: w,
+        height: h,
+        x: centerWorld.x + (Math.random() * 40 - 20),
+        y: centerWorld.y + (Math.random() * 40 - 20),
+        scale: 1,
+        rotation: Math.round(Math.random() * 6 - 3),
+        zIndex: maxZ + 1,
+        mode: studio.viewMode,
+        title,
+        price,
+        link
+      };
+
+      state.items.push(newItem);
+      renderAllItems();
+      selectItem(newItem.id);
+      schedulePersist();
+      closeCutoutModal();
+      showToast('Added to scrapbook');
+    });
+
+    /* -----------------------------------------------------------------------
+       9. FILE UPLOAD, DRAG-AND-DROP & CLIPBOARD PASTE
+    ----------------------------------------------------------------------- */
+    const imageInput = document.getElementById('image-input');
+    document.getElementById('add-item-btn').addEventListener('click', () => {
+      imageInput.value = '';
+      imageInput.click();
+    });
+
+    imageInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        openCutoutStudioWithImage(e.target.files[0]);
+      }
+    });
+
+    // Drag & Drop anywhere on window
+    const dropOverlay = document.getElementById('drop-overlay');
+    let dragCounter = 0;
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      if (e.dataTransfer?.types?.includes('Files')) {
+        dropOverlay.classList.remove('hidden');
+        dropOverlay.classList.add('flex');
+      }
+    });
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        dropOverlay.classList.add('hidden');
+        dropOverlay.classList.remove('flex');
+      }
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      dropOverlay.classList.add('hidden');
+      dropOverlay.classList.remove('flex');
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.type.startsWith('image/')) {
+        openCutoutStudioWithImage(file);
+      }
+    });
+
+    // Paste image from clipboard (Ctrl+V / Cmd+V)
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const clipItem of items) {
+        if (clipItem.type.startsWith('image/')) {
+          const file = clipItem.getAsFile();
+          if (file) openCutoutStudioWithImage(file);
+          break;
+        }
+      }
+    });
+
+    /* -----------------------------------------------------------------------
+       10. CONTEXTUAL OBJECT TOOLBAR ACTIONS
+    ----------------------------------------------------------------------- */
+    document.getElementById('act-toggle-mode').addEventListener('click', () => {
+      const item = state.items.find((i) => i.id === state.selectedId);
+      if (!item) return;
+      item.mode = item.mode === 'cutout' ? 'original' : 'cutout';
+      renderAllItems();
+      selectItem(item.id);
+      schedulePersist();
+    });
+
+    document.getElementById('act-refine').addEventListener('click', () => {
+      const item = state.items.find((i) => i.id === state.selectedId);
+      if (!item) return;
+      openCutoutStudioWithImage(item.originalDataUrl || item.cutoutDataUrl, item);
+    });
+
+    document.getElementById('act-front').addEventListener('click', () => {
+      const item = state.items.find((i) => i.id === state.selectedId);
+      if (!item) return;
+      const maxZ = state.items.reduce((m, i) => Math.max(m, i.zIndex), 0);
+      item.zIndex = maxZ + 1;
+      renderAllItems();
+      selectItem(item.id);
+      schedulePersist();
+    });
+
+    document.getElementById('act-back').addEventListener('click', () => {
+      const item = state.items.find((i) => i.id === state.selectedId);
+      if (!item) return;
+      const minZ = state.items.reduce((m, i) => Math.min(m, i.zIndex), 1);
+      item.zIndex = minZ - 1;
+      renderAllItems();
+      selectItem(item.id);
+      schedulePersist();
+    });
+
+    document.getElementById('act-duplicate').addEventListener('click', () => {
+      const item = state.items.find((i) => i.id === state.selectedId);
+      if (!item) return;
+      const maxZ = state.items.reduce((m, i) => Math.max(m, i.zIndex), 0);
+      const copy = {
+        ...item,
+        id: 'item-' + Date.now(),
+        x: item.x + 28,
+        y: item.y + 28,
+        zIndex: maxZ + 1
+      };
+      state.items.push(copy);
+      renderAllItems();
+      selectItem(copy.id);
+      schedulePersist();
+      showToast('Duplicated');
+    });
+
+    function deleteSelectedItem() {
+      if (!state.selectedId) return;
+      state.items = state.items.filter((i) => i.id !== state.selectedId);
+      selectItem(null);
+      renderAllItems();
+      schedulePersist();
+      showToast('Piece removed');
+    }
+    document.getElementById('act-delete').addEventListener('click', deleteSelectedItem);
+
+    // Item Note / Metadata Modal
+    const detailsModal = document.getElementById('details-modal');
+    document.getElementById('act-note').addEventListener('click', () => {
+      const item = state.items.find((i) => i.id === state.selectedId);
+      if (!item) return;
+      document.getElementById('edit-title').value = item.title || '';
+      document.getElementById('edit-price').value = item.price || '';
+      document.getElementById('edit-link').value = item.link || '';
+      const openLinkBtn = document.getElementById('open-link-btn');
+      if (item.link) {
+        openLinkBtn.href = item.link;
+        openLinkBtn.classList.remove('hidden');
+        openLinkBtn.classList.add('flex');
+      } else {
+        openLinkBtn.classList.add('hidden');
+      }
+      detailsModal.classList.remove('hidden');
+      detailsModal.classList.add('flex');
+    });
+
+    document.getElementById('close-details-btn').addEventListener('click', () => {
+      detailsModal.classList.add('hidden');
+      detailsModal.classList.remove('flex');
+    });
+
+    document.getElementById('save-details-btn').addEventListener('click', () => {
+      const item = state.items.find((i) => i.id === state.selectedId);
+      if (item) {
+        item.title = document.getElementById('edit-title').value.trim();
+        item.price = document.getElementById('edit-price').value.trim();
+        item.link = document.getElementById('edit-link').value.trim();
+        renderAllItems();
+        selectItem(item.id);
+        schedulePersist();
+        showToast('Note saved');
+      }
+      detailsModal.classList.add('hidden');
+      detailsModal.classList.remove('flex');
+    });
+
+    /* -----------------------------------------------------------------------
+       11. MULTI-BOARD MANAGEMENT, EXPORT PNG & CUSTOM DIALOGS
+    ----------------------------------------------------------------------- */
+    function openDialog({ title, message, showInput = false, defaultValue = '', confirmText = 'Confirm' }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('dialog-modal');
+        const input = document.getElementById('dialog-input');
+        document.getElementById('dialog-title').textContent = title;
+        document.getElementById('dialog-message').textContent = message;
+        document.getElementById('dialog-confirm').textContent = confirmText;
+
+        if (showInput) {
+          input.classList.remove('hidden');
+          input.value = defaultValue;
+        } else {
+          input.classList.add('hidden');
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (showInput) input.focus();
+
+        const cleanup = (val) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          document.getElementById('dialog-cancel').onclick = null;
+          document.getElementById('dialog-confirm').onclick = null;
+          resolve(val);
+        };
+
+        document.getElementById('dialog-cancel').onclick = () => cleanup(null);
+        document.getElementById('dialog-confirm').onclick = () => cleanup(showInput ? input.value.trim() : true);
+      });
+    }
+
+    async function switchBoard(boardId) {
+      const board = state.boards.find((b) => b.id === boardId);
+      if (!board) return;
+      state.currentBoardId = board.id;
+      state.items = board.items || [];
+      state.camera = board.camera || { x: 0, y: 0, zoom: 1 };
+      selectItem(null);
+      document.getElementById('current-board-name').textContent = board.name;
+      updateCameraTransform();
+      renderAllItems();
+      await dbSetMeta('lastBoardId', board.id);
+    }
+
+    const boardsModal = document.getElementById('boards-modal');
+    function renderBoardsList() {
+      const listEl = document.getElementById('boards-list');
+      listEl.innerHTML = '';
+      for (const b of state.boards) {
+        const row = document.createElement('div');
+        const active = b.id === state.currentBoardId;
+        row.className = `flex items-center justify-between px-3 py-2 rounded-2xl text-xs cursor-pointer transition ${
+          active ? 'bg-cream font-semibold text-ink' : 'hover:bg-cream/60 text-ink/80'
+        }`;
+        row.innerHTML = `
+          <span class="truncate flex-1">${b.name} <span class="text-stone font-normal ml-1">(${(b.items || []).length})</span></span>
+          ${state.boards.length > 1 ? `<button data-del-board="${b.id}" class="text-stone hover:text-red-700 px-1.5">✕</button>` : ''}
+        `;
+        row.addEventListener('click', async (e) => {
+          const delId = e.target.dataset?.delBoard;
+          if (delId) {
+            e.stopPropagation();
+            await dbDeleteBoard(delId);
+            state.boards = state.boards.filter((x) => x.id !== delId);
+            if (state.currentBoardId === delId) {
+              await switchBoard(state.boards[0].id);
+            }
+            renderBoardsList();
+            return;
+          }
+          await switchBoard(b.id);
+          boardsModal.classList.add('hidden');
+          boardsModal.classList.remove('flex');
+        });
+        listEl.appendChild(row);
+      }
+    }
+
+    document.getElementById('board-switcher-btn').addEventListener('click', () => {
+      renderBoardsList();
+      boardsModal.classList.remove('hidden');
+      boardsModal.classList.add('flex');
+    });
+    document.getElementById('close-boards-btn').addEventListener('click', () => {
+      boardsModal.classList.add('hidden');
+      boardsModal.classList.remove('flex');
+    });
+
+    document.getElementById('new-board-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('new-board-input');
+      const name = input.value.trim();
+      if (!name) return;
+      const newBoard = {
+        id: 'board-' + Date.now(),
+        name,
+        items: [],
+        camera: { x: 0, y: 0, zoom: 1 },
+        updatedAt: Date.now()
+      };
+      state.boards.push(newBoard);
+      await dbSaveBoard(newBoard);
+      input.value = '';
+      await switchBoard(newBoard.id);
+      boardsModal.classList.add('hidden');
+      boardsModal.classList.remove('flex');
+      showToast(`Created "${name}"`);
+    });
+
+    // More Menu Options
+    const moreModal = document.getElementById('more-modal');
+    document.getElementById('more-menu-btn').addEventListener('click', () => {
+      moreModal.classList.remove('hidden');
+      moreModal.classList.add('flex');
+    });
+    moreModal.addEventListener('click', (e) => {
+      if (e.target === moreModal) {
+        moreModal.classList.add('hidden');
+        moreModal.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('menu-rename-board').addEventListener('click', async () => {
+      moreModal.classList.add('hidden');
+      const board = state.boards.find((b) => b.id === state.currentBoardId);
+      if (!board) return;
+      const newName = await openDialog({
+        title: 'Rename Scrapbook',
+        message: 'Enter a new title for this visual board.',
+        showInput: true,
+        defaultValue: board.name,
+        confirmText: 'Rename'
+      });
+      if (newName) {
+        board.name = newName;
+        document.getElementById('current-board-name').textContent = newName;
+        await dbSaveBoard(board);
+      }
+    });
+
+    document.getElementById('menu-add-starters').addEventListener('click', () => {
+      moreModal.classList.add('hidden');
+      const starters = generateEditorialStarters();
+      const maxZ = state.items.reduce((m, i) => Math.max(m, i.zIndex), 0);
+      starters.forEach((s, idx) => { s.zIndex = maxZ + idx + 1; });
+      state.items.push(...starters);
+      renderAllItems();
+      schedulePersist();
+      showToast('Added editorial samples');
+    });
+
+    document.getElementById('menu-fit-view').addEventListener('click', () => {
+      moreModal.classList.add('hidden');
+      if (state.items.length === 0) {
+        state.camera = { x: 0, y: 0, zoom: 1 };
+        updateCameraTransform();
+        return;
+      }
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const it of state.items) {
+        const r = Math.hypot(it.width * it.scale, it.height * it.scale) / 2;
+        minX = Math.min(minX, it.x - r);
+        minY = Math.min(minY, it.y - r);
+        maxX = Math.max(maxX, it.x + r);
+        maxY = Math.max(maxY, it.y + r);
+      }
+      const rect = viewportEl.getBoundingClientRect();
+      const spanW = Math.max(200, maxX - minX + 120);
+      const spanH = Math.max(200, maxY - minY + 160);
+      const zoom = Math.min(1.2, Math.max(0.25, Math.min(rect.width / spanW, rect.height / spanH)));
+      const midX = (minX + maxX) / 2;
+      const midY = (minY + maxY) / 2;
+      state.camera = { x: -midX * zoom, y: -midY * zoom, zoom };
+      updateCameraTransform();
+      schedulePersist();
+    });
+
+    document.getElementById('menu-clear-board').addEventListener('click', async () => {
+      moreModal.classList.add('hidden');
+      const ok = await openDialog({
+        title: 'Clear Canvas',
+        message: 'Remove all pieces from this scrapbook board? This cannot be undone.',
+        confirmText: 'Clear All'
+      });
+      if (ok) {
+        state.items = [];
+        selectItem(null);
+        renderAllItems();
+        schedulePersist();
+        showToast('Canvas cleared');
+      }
+    });
+
+    // Export High-Res Scrapbook PNG
+    document.getElementById('export-btn').addEventListener('click', async () => {
+      if (state.items.length === 0) {
+        showToast('Add pieces to export your board');
+        return;
+      }
+      showToast('Rendering scrapbook PNG…');
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const it of state.items) {
+        const r = Math.hypot(it.width * it.scale, it.height * it.scale) / 2;
+        minX = Math.min(minX, it.x - r);
+        minY = Math.min(minY, it.y - r);
+        maxX = Math.max(maxX, it.x + r);
+        maxY = Math.max(maxY, it.y + r);
+      }
+
+      const pad = 80;
+      const exportScale = 2;
+      const canvasW = Math.round((maxX - minX + pad * 2) * exportScale);
+      const canvasH = Math.round((maxY - minY + pad * 2) * exportScale);
+
+      const out = document.createElement('canvas');
+      out.width = canvasW;
+      out.height = canvasH;
+      const ctx = out.getContext('2d');
+
+      // Warm paper background
+      ctx.fillStyle = '#FAF8F5';
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // Subtle dot grid
+      ctx.fillStyle = 'rgba(166, 159, 152, 0.35)';
+      const step = 28 * exportScale;
+      for (let gx = step; gx < canvasW; gx += step) {
+        for (let gy = step; gy < canvasH; gy += step) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const sorted = [...state.items].sort((a, b) => a.zIndex - b.zIndex);
+      for (const it of sorted) {
+        const img = new Image();
+        img.src = it.mode === 'original' && it.originalDataUrl ? it.originalDataUrl : it.cutoutDataUrl;
+        await new Promise((res) => { img.onload = res; img.onerror = res; });
+
+        const cx = (it.x - minX + pad) * exportScale;
+        const cy = (it.y - minY + pad) * exportScale;
+        const w = it.width * it.scale * exportScale;
+        const h = it.height * it.scale * exportScale;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((it.rotation * Math.PI) / 180);
+        ctx.shadowColor = 'rgba(44, 40, 37, 0.16)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 10;
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+
+      // Editorial watermark signature in bottom-right
+      const board = state.boards.find((b) => b.id === state.currentBoardId);
+      ctx.fillStyle = 'rgba(140, 122, 107, 0.75)';
+      ctx.font = 'italic 28px Georgia, serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`Memento — ${board?.name || 'Scrapbook'}`, canvasW - 44, canvasH - 36);
+
+      const link = document.createElement('a');
+      link.download = `memento-${(board?.name || 'scrapbook').toLowerCase().replace(/\s+/g, '-')}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('Scrapbook exported');
+    });
+
+    /* -----------------------------------------------------------------------
+       12. INITIALIZE APP ON LOAD
+    ----------------------------------------------------------------------- */
+    async function initApp() {
+      window.addEventListener('resize', updateCameraTransform);
+
+      const boards = await dbGetAllBoards();
+      if (boards.length === 0) {
+        const initialBoard = {
+          id: 'board-default',
+          name: 'Curated Objects',
+          items: generateEditorialStarters(),
+          camera: { x: 0, y: 0, zoom: window.innerWidth < 640 ? 0.78 : 1 },
+          updatedAt: Date.now()
+        };
+        await dbSaveBoard(initialBoard);
+        state.boards = [initialBoard];
+        await switchBoard(initialBoard.id);
+      } else {
+        state.boards = boards;
+        const lastId = await dbGetMeta('lastBoardId');
+        const target = boards.find((b) => b.id === lastId) || boards[0];
+        await switchBoard(target.id);
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
